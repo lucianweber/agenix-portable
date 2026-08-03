@@ -120,6 +120,30 @@ identities = ["a"]
 	}
 }
 
+func TestLoadRejectsSecretPathThroughDirectorySymlink(t *testing.T) {
+	directory := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(directory, "secrets")); err != nil {
+		t.Fatal(err)
+	}
+	path := writeConfig(t, directory, fmt.Sprintf(`
+version = 1
+[identities]
+a = %q
+[secrets.s]
+file = "secrets/value.age"
+identities = ["a"]
+`, testPublicKey(t)))
+
+	_, err := Load(path)
+	if err == nil {
+		t.Fatal("expected validation error")
+	}
+	if !strings.Contains(err.Error(), "symbolic link") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
 func testPublicKey(t *testing.T) string {
 	t.Helper()
 	public, _, err := ed25519.GenerateKey(rand.Reader)

@@ -138,6 +138,9 @@ func (m *Manifest) validate() error {
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			return fmt.Errorf("secret %q file escapes the config directory", name)
 		}
+		if err := rejectSymlinkComponents(m.directory, cleanFile); err != nil {
+			return fmt.Errorf("secret %q file is unsafe: %w", name, err)
+		}
 		if previous, exists := m.byPath[absPath]; exists {
 			return fmt.Errorf("secrets %q and %q resolve to the same file", previous.Name, name)
 		}
@@ -163,6 +166,25 @@ func (m *Manifest) validate() error {
 	sort.Slice(m.resolved, func(i, j int) bool {
 		return m.resolved[i].Path < m.resolved[j].Path
 	})
+	return nil
+}
+
+func rejectSymlinkComponents(directory, relative string) error {
+	path := directory
+	for _, component := range strings.Split(relative, string(filepath.Separator)) {
+		path = filepath.Join(path, component)
+		info, err := os.Lstat(path)
+		if os.IsNotExist(err) {
+			// Descendants cannot exist once the first missing component is found.
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("inspect path component %q: %w", path, err)
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("path component %q is a symbolic link", path)
+		}
+	}
 	return nil
 }
 
