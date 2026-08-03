@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+          cache: true
+          cache-dependency-path: go.sum
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p package
+          go build -trimpath -ldflags "-s -w -X main.version=${version}" -o package/agenix ./cmd/agenix
+          cp README.md package/
+          archive="agenix-${version}-${GOOS}-${GOARCH}.tar.gz"
+          tar -C package -czf "${archive}" agenix README.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agenix-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: agenix-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create checksums
+        run: cd dist && sha256sum agenix-*.tar.gz > checksums.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/agenix-*.tar.gz
+            dist/checksums.txt
