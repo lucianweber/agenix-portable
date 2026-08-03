@@ -107,6 +107,16 @@ identities = ["a"]
 file = "./s.age"
 identities = ["a"]
 `, publicKey),
+		"case-insensitive duplicate path": fmt.Sprintf(`version = 1
+[identities]
+a = %q
+[secrets.one]
+file = "secret.age"
+identities = ["a"]
+[secrets.two]
+file = "Secret.age"
+identities = ["a"]
+`, publicKey),
 	}
 
 	for name, contents := range tests {

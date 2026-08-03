@@ -119,6 +119,7 @@ func (m *Manifest) validate() error {
 
 	m.resolved = make([]*ResolvedSecret, 0, len(m.Secrets))
 	m.byPath = make(map[string]*ResolvedSecret, len(m.Secrets))
+	duplicatePaths := make(map[string]*ResolvedSecret, len(m.Secrets))
 	for name, secret := range m.Secrets {
 		if strings.TrimSpace(name) == "" {
 			return fmt.Errorf("secret names must not be empty")
@@ -138,7 +139,10 @@ func (m *Manifest) validate() error {
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			return fmt.Errorf("secret %q file escapes the config directory", name)
 		}
-		if previous, exists := m.byPath[absPath]; exists {
+		// Reject case-only differences on every platform so the same portable
+		// config cannot become ambiguous on a case-insensitive filesystem.
+		duplicatePathKey := strings.ToLower(absPath)
+		if previous, exists := duplicatePaths[duplicatePathKey]; exists {
 			return fmt.Errorf("secrets %q and %q resolve to the same file", previous.Name, name)
 		}
 		if len(secret.Identities) == 0 {
@@ -158,6 +162,7 @@ func (m *Manifest) validate() error {
 		}
 		m.resolved = append(m.resolved, resolved)
 		m.byPath[absPath] = resolved
+		duplicatePaths[duplicatePathKey] = resolved
 	}
 
 	sort.Slice(m.resolved, func(i, j int) bool {
