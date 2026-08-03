@@ -1,0 +1,4 @@
+/agenix
+/dist/
+*.test
+coverage.out
