@@ -193,7 +193,10 @@ func editSecret(ctx context.Context, secret *config.ResolvedSecret, cache *ident
 	}
 
 	if runtime.IsStdinTerminal() {
-		editorCommand, _ := runtime.LookupEnv("EDITOR")
+		editorCommand, err := editor.Resolve(runtime.LookupEnv)
+		if err != nil {
+			return err
+		}
 		if err := runtime.RunEditor(ctx, editorCommand, cleartextPath, runtime.Stdin, runtime.Stdout, runtime.Stderr); err != nil {
 			return err
 		}

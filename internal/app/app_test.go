@@ -120,12 +120,15 @@ func TestEditorFailureLeavesCiphertextUntouched(t *testing.T) {
 	runtime := testRuntime(strings.NewReader(""))
 	runtime.IsStdinTerminal = func() bool { return true }
 	runtime.LookupEnv = func(name string) (string, bool) {
-		if name == "EDITOR" {
+		if name == "VISUAL" {
 			return "failing-editor", true
 		}
 		return "", false
 	}
-	runtime.RunEditor = func(context.Context, string, string, io.Reader, io.Writer, io.Writer) error {
+	runtime.RunEditor = func(_ context.Context, command, _ string, _ io.Reader, _, _ io.Writer) error {
+		if command != "failing-editor" {
+			t.Fatalf("got editor command %q", command)
+		}
 		return fmt.Errorf("simulated editor failure")
 	}
 	code = Run(context.Background(), []string{"-e", secretPath, "-i", identityPath, "-c", configPath}, "test", runtime)

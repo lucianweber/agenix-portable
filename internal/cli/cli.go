@@ -129,7 +129,7 @@ agenix -r      [-i PRIVATE_KEY ...] [-c CONFIG] [-v]
 
 options:
   -h, --help                show help
-  -e, --edit FILE           edit FILE using $EDITOR
+  -e, --edit FILE           edit FILE using $EDITOR, $VISUAL, or nano
   -r, --rekey               re-encrypt all configured secrets
   -d, --decrypt FILE        decrypt FILE to standard output
   -i, --identity FILE       SSH private key to use when decrypting; repeatable

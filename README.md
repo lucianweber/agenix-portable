@@ -64,14 +64,17 @@ The CLI does not evaluate or automatically convert arbitrary Nix expressions.
 
 ## Usage
 
-Create or edit a secret with `$EDITOR`:
+Create or edit a secret with your preferred editor:
 
 ```sh
-export EDITOR="vim"
+export EDITOR="nano"
 agenix -e secrets/database-password.age -i ~/.ssh/id_ed25519
 ```
 
-`$EDITOR` may contain quoted arguments, but shell operators and expansions are not evaluated. The encrypted file is left unchanged if the editor fails.
+For interactive edits, agenix-go uses `$EDITOR`, then `$VISUAL`, then `nano` from
+`$PATH`. `EDITOR` and `VISUAL` may contain quoted arguments, but shell operators
+and expansions are not evaluated. The encrypted file is left unchanged if the
+editor cannot be found or exits unsuccessfully.
 
 Create or replace a secret from standard input:
 
