@@ -231,7 +231,7 @@ func editSecret(ctx context.Context, secret *config.ResolvedSecret, cache *ident
 		return err
 	}
 	if exists && before == after && currentArmor == secret.Armor {
-		_, _ = fmt.Fprintf(runtime.Stderr, "%s wasn't changed, skipping re-encryption.\n", secret.Path)
+		_, _ = fmt.Fprintf(runtime.Stderr, "%s wasn't changed, skipping re-encryption.\n", filepath.Base(secret.Path))
 		return nil
 	}
 

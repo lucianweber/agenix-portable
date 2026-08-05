@@ -54,8 +54,8 @@ func TestUnchangedMatchingEditSkipsReencryption(t *testing.T) {
 	directory := t.TempDir()
 	publicKey, identityPath := writeSSHKeyPair(t, directory)
 	configPath := filepath.Join(directory, "agenix.toml")
-	secretPath := filepath.Join(directory, "secret.age")
-	writeManifest(t, configPath, publicKey, "secret.age", "armor = false")
+	secretPath := filepath.Join(directory, "secrets", "secret.age")
+	writeManifest(t, configPath, publicKey, "secrets/secret.age", "armor = false")
 
 	code, _, stderr := runNonInteractive(t, []string{"-e", secretPath, "-i", identityPath, "-c", configPath}, "same")
 	if code != 0 {
@@ -76,8 +76,9 @@ func TestUnchangedMatchingEditSkipsReencryption(t *testing.T) {
 	if !bytes.Equal(before, after) {
 		t.Fatal("unchanged matching file was re-encrypted")
 	}
-	if !strings.Contains(stderr, "wasn't changed") {
-		t.Fatalf("missing unchanged warning: %s", stderr)
+	const want = "secret.age wasn't changed, skipping re-encryption.\n"
+	if stderr != want {
+		t.Fatalf("got unchanged warning %q, want %q", stderr, want)
 	}
 }
 
