@@ -18,7 +18,7 @@ func TestLoadResolvesGroupsAndDefaultsArmorFalse(t *testing.T) {
 	path := writeConfig(t, directory, fmt.Sprintf(`
 version = 1
 
-[identities]
+[recipients]
 alice = %q
 bob = %q
 
@@ -28,7 +28,7 @@ production = ["operators", "alice"]
 
 [secrets.database]
 file = "secrets/database.age"
-identities = ["production"]
+recipients = ["production"]
 `, publicKey, publicKey))
 
 	manifest, err := Load(path)
@@ -59,63 +59,63 @@ func TestLoadRejectsInvalidManifests(t *testing.T) {
 	publicKey := testPublicKey(t)
 	tests := map[string]string{
 		"unsupported version": fmt.Sprintf(`version = 2
-[identities]
+[recipients]
 a = %q
 [secrets.s]
 file = "s.age"
-identities = ["a"]
+recipients = ["a"]
 `, publicKey),
 		"unknown field": fmt.Sprintf(`version = 1
 unexpected = true
-[identities]
+[recipients]
 a = %q
 [secrets.s]
 file = "s.age"
-identities = ["a"]
+recipients = ["a"]
 `, publicKey),
 		"path traversal": fmt.Sprintf(`version = 1
-[identities]
+[recipients]
 a = %q
 [secrets.s]
 file = "../s.age"
-identities = ["a"]
+recipients = ["a"]
 `, publicKey),
-		"unknown identity": fmt.Sprintf(`version = 1
-[identities]
+		"unknown recipient": fmt.Sprintf(`version = 1
+[recipients]
 a = %q
 [secrets.s]
 file = "s.age"
-identities = ["missing"]
+recipients = ["missing"]
 `, publicKey),
 		"group cycle": fmt.Sprintf(`version = 1
-[identities]
+[recipients]
 a = %q
 [groups]
 one = ["two"]
 two = ["one"]
 [secrets.s]
 file = "s.age"
-identities = ["one"]
+recipients = ["one"]
 `, publicKey),
 		"duplicate path": fmt.Sprintf(`version = 1
-[identities]
+[recipients]
 a = %q
 [secrets.one]
 file = "s.age"
-identities = ["a"]
+recipients = ["a"]
 [secrets.two]
 file = "./s.age"
-identities = ["a"]
+recipients = ["a"]
 `, publicKey),
 		"case-insensitive duplicate path": fmt.Sprintf(`version = 1
-[identities]
+[recipients]
 a = %q
 [secrets.one]
 file = "secret.age"
-identities = ["a"]
+recipients = ["a"]
 [secrets.two]
 file = "Secret.age"
-identities = ["a"]
+recipients = ["a"]
 `, publicKey),
 	}
 
@@ -138,11 +138,11 @@ func TestLoadRejectsSecretPathThroughDirectorySymlink(t *testing.T) {
 	}
 	path := writeConfig(t, directory, fmt.Sprintf(`
 version = 1
-[identities]
+[recipients]
 a = %q
 [secrets.s]
 file = "secrets/value.age"
-identities = ["a"]
+recipients = ["a"]
 `, testPublicKey(t)))
 
 	_, err := Load(path)

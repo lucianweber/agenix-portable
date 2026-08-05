@@ -6,7 +6,7 @@ This is a standalone implementation of the [agenix](https://github.com/ryantm/ag
 
 The project uses the official [`filippo.io/age`](https://filippo.io/age/) Go library for encryption.
 
-However, one tradeoff was necessary to make this project fully standalone. The configuration of identities has now been moved to a TOML file as fully parsing nix configuration, would have either required a full dependency on Nix or error-prone custom parsing logic.
+However, one tradeoff was necessary to make this project fully standalone: The configuration has now been moved to a TOML file as fully parsing nix configuration, would have either required a full dependency on Nix or error-prone custom parsing logic.
 
 ## Installation
 
@@ -28,9 +28,9 @@ The resulting binary has no runtime dependency on Go or Nix. An external editor 
 
 Create `agenix.toml` in the directory where commands will run. See [agenix.example.toml](./agenix.example.toml).
 
-▶ **Identities** are the named public SSH keys that will be used to encrypt a secret. The corresponding private key is supplied to `agenix -i` when the secret needs to be decrypted. If no identity is specified, agenix-go will try to use `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`.
+▶ **Recipients** are the named public SSH keys that will be used to encrypt a secret. The corresponding private key is supplied to `agenix -i` when the secret needs to be decrypted. If no identity is specified, agenix-go will try to use `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`.
 
-▶ **Groups** can contain identity names or other groups. Cycles, unknown names, duplicate secret paths, invalid keys, path traversal, and unknown TOML fields are rejected before any encrypted file is changed.
+▶ **Groups** can contain recipient names or other groups. Cycles, unknown names, duplicate secret paths, invalid keys, path traversal, and unknown TOML fields are rejected before any encrypted file is changed.
 
 ▶ **Secret paths** are relative to the directory containing `agenix.toml` and must remain within that directory. This makes the configuration and encrypted files portable as one repository tree.
 
@@ -50,13 +50,13 @@ An original rule such as:
 becomes:
 
 ```toml
-[identities]
+[recipients]
 alice = "ssh-ed25519 AAAA..."
 server = "ssh-ed25519 AAAA..."
 
 [secrets."database-password"]
 file = "database-password.age"
-identities = ["alice", "server"]
+recipients = ["alice", "server"]
 armor = true
 ```
 
@@ -89,7 +89,7 @@ Decrypt to standard output:
 agenix -d secrets/database-password.age -i ~/.ssh/id_ed25519
 ```
 
-Re-encrypt every existing configured secret with the current identities and armor settings:
+Re-encrypt every existing configured secret with the current recipients and armor settings:
 
 ```sh
 agenix -r -i ~/.ssh/id_ed25519

@@ -18,13 +18,13 @@ const armorHeader = "-----BEGIN AGE ENCRYPTED FILE-----"
 
 func Encrypt(ctx context.Context, dst io.Writer, src io.Reader, publicKeys []string, armored bool) error {
 	if len(publicKeys) == 0 {
-		return fmt.Errorf("no public SSH identities configured")
+		return fmt.Errorf("no recipients configured for this secret")
 	}
 	recipients := make([]age.Recipient, 0, len(publicKeys))
 	for _, publicKey := range publicKeys {
 		recipient, err := agessh.ParseRecipient(publicKey)
 		if err != nil {
-			return fmt.Errorf("parse SSH public identity: %w", err)
+			return fmt.Errorf("Error while parsing recipients public SSH key: %w", err)
 		}
 		recipients = append(recipients, recipient)
 	}

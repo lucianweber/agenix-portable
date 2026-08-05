@@ -16,7 +16,7 @@ const CurrentVersion = 1
 // Manifest is the public agenix.toml schema.
 type Manifest struct {
 	Version    int                 `toml:"version"`
-	Identities map[string]string   `toml:"identities"`
+	Recipients map[string]string   `toml:"recipients"`
 	Groups     map[string][]string `toml:"groups"`
 	Secrets    map[string]Secret   `toml:"secrets"`
 
@@ -29,7 +29,7 @@ type Manifest struct {
 // Secret describes one encrypted file. Armor defaults to false when omitted.
 type Secret struct {
 	File       string   `toml:"file"`
-	Identities []string `toml:"identities"`
+	Recipients []string `toml:"recipients"`
 	Armor      bool     `toml:"armor"`
 }
 
@@ -92,22 +92,22 @@ func (m *Manifest) validate() error {
 	if m.Version != CurrentVersion {
 		return fmt.Errorf("unsupported version %d (expected %d)", m.Version, CurrentVersion)
 	}
-	if len(m.Identities) == 0 {
-		return fmt.Errorf("at least one identity is required")
+	if len(m.Recipients) == 0 {
+		return fmt.Errorf("at least one recipient is required")
 	}
 	if len(m.Secrets) == 0 {
 		return fmt.Errorf("at least one secret is required")
 	}
 
-	for name, publicKey := range m.Identities {
+	for name, publicKey := range m.Recipients {
 		if strings.TrimSpace(name) == "" {
-			return fmt.Errorf("identity names must not be empty")
+			return fmt.Errorf("recipient names must not be empty")
 		}
 		if _, exists := m.Groups[name]; exists {
-			return fmt.Errorf("%q is both an identity and a group", name)
+			return fmt.Errorf("%q is both a recipient and a group", name)
 		}
 		if _, err := agessh.ParseRecipient(strings.TrimSpace(publicKey)); err != nil {
-			return fmt.Errorf("identity %q is not a supported SSH public key: %w", name, err)
+			return fmt.Errorf("recipient %q is not a supported SSH public key: %w", name, err)
 		}
 	}
 
@@ -148,11 +148,11 @@ func (m *Manifest) validate() error {
 		if previous, exists := duplicatePaths[duplicatePathKey]; exists {
 			return fmt.Errorf("secrets %q and %q resolve to the same file", previous.Name, name)
 		}
-		if len(secret.Identities) == 0 {
-			return fmt.Errorf("secret %q must reference at least one identity or group", name)
+		if len(secret.Recipients) == 0 {
+			return fmt.Errorf("secret %q must reference at least one recipient or group", name)
 		}
 
-		keys, err := m.expand(secret.Identities)
+		keys, err := m.expand(secret.Recipients)
 		if err != nil {
 			return fmt.Errorf("secret %q: %w", name, err)
 		}
@@ -199,7 +199,7 @@ func (m *Manifest) expand(references []string) ([]string, error) {
 	visiting := make(map[string]bool)
 	var visit func(string) error
 	visit = func(name string) error {
-		if publicKey, ok := m.Identities[name]; ok {
+		if publicKey, ok := m.Recipients[name]; ok {
 			publicKey = strings.TrimSpace(publicKey)
 			if !seenKeys[publicKey] {
 				seenKeys[publicKey] = true
@@ -209,10 +209,10 @@ func (m *Manifest) expand(references []string) ([]string, error) {
 		}
 		members, ok := m.Groups[name]
 		if !ok {
-			return fmt.Errorf("unknown identity or group %q", name)
+			return fmt.Errorf("unknown recipient or group %q", name)
 		}
 		if visiting[name] {
-			return fmt.Errorf("identity group cycle involving %q", name)
+			return fmt.Errorf("recipient group cycle involving %q", name)
 		}
 		visiting[name] = true
 		for _, member := range members {
@@ -230,7 +230,7 @@ func (m *Manifest) expand(references []string) ([]string, error) {
 		}
 	}
 	if len(keys) == 0 {
-		return nil, fmt.Errorf("identity expansion produced no public keys")
+		return nil, fmt.Errorf("recipient expansion produced no public keys")
 	}
 	return keys, nil
 }

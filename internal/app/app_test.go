@@ -240,12 +240,12 @@ func writeManifest(t *testing.T, path, publicKey, secretFile, armorLine string) 
 	t.Helper()
 	contents := fmt.Sprintf(`version = 1
 
-[identities]
+[recipients]
 test = %q
 
 [secrets.value]
 file = %q
-identities = ["test"]
+recipients = ["test"]
 %s
 `, publicKey, secretFile, armorLine)
 	if err := os.WriteFile(path, []byte(contents), 0o600); err != nil {

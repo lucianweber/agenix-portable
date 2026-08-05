@@ -1,6 +1,6 @@
 version = 1
 
-[identities]
+[recipients]
 alice = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealPublicKey"
 bob = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealPublicKey"
 serverA = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealHostKey"
@@ -12,10 +12,10 @@ production = ["administrators", "serverA", "serverB"]
 
 [secrets."database-password"]
 file = "secrets/database-password.age"
-identities = ["production"]
+recipients = ["production"]
 armor = true
 
 [secrets."service-password"]
 file = "secrets/service-password.age"
-identities = ["production", "bob"]
+recipients = ["production", "bob"]
 # armor defaults to false
