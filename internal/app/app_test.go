@@ -145,24 +145,21 @@ func TestEditorFailureLeavesCiphertextUntouched(t *testing.T) {
 	}
 }
 
-func TestConfigDiscoveryPrecedence(t *testing.T) {
-	directory := t.TempDir()
-	publicKey, identityPath := writeSSHKeyPair(t, directory)
-	wantedConfig := filepath.Join(directory, "wanted.toml")
-	otherConfig := filepath.Join(directory, "other.toml")
-	secretPath := filepath.Join(directory, "secret.age")
-	writeManifest(t, wantedConfig, publicKey, "secret.age", "")
-	writeManifest(t, otherConfig, publicKey, "secret.age", "")
-
-	runtime := testRuntime(strings.NewReader("value"))
-	runtime.LookupEnv = func(name string) (string, bool) {
-		values := map[string]string{"AGENIX_CONFIG": wantedConfig, "RULES": otherConfig}
-		value, ok := values[name]
-		return value, ok
+func TestConfigDiscovery(t *testing.T) {
+	tests := []struct {
+		name     string
+		explicit string
+		want     string
+	}{
+		{name: "explicit", explicit: "custom.toml", want: "custom.toml"},
+		{name: "default", want: "./agenix.toml"},
 	}
-	code := Run(context.Background(), []string{"-e", secretPath, "-i", identityPath}, "test", runtime)
-	if code != 0 {
-		t.Fatalf("discovered config failed: %s", runtime.Stderr.(*bytes.Buffer).String())
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := discoverConfig(test.explicit); got != test.want {
+				t.Fatalf("discoverConfig(%q) = %q, want %q", test.explicit, got, test.want)
+			}
+		})
 	}
 }
 

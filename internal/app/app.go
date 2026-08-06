@@ -63,7 +63,7 @@ func Run(ctx context.Context, args []string, version string, runtime Runtime) in
 		return 0
 	}
 
-	configPath := discoverConfig(options.Config, runtime.LookupEnv)
+	configPath := discoverConfig(options.Config)
 	manifest, err := config.Load(configPath)
 	if err != nil {
 		writeError(runtime.Stderr, err)
@@ -107,15 +107,9 @@ func Run(ctx context.Context, args []string, version string, runtime Runtime) in
 	return 0
 }
 
-func discoverConfig(explicit string, lookup func(string) (string, bool)) string {
+func discoverConfig(explicit string) string {
 	if explicit != "" {
 		return explicit
-	}
-	if value, ok := lookup("AGENIX_CONFIG"); ok && value != "" {
-		return value
-	}
-	if value, ok := lookup("RULES"); ok && value != "" {
-		return value
 	}
 	return "./agenix.toml"
 }

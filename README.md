@@ -10,31 +10,33 @@ However, one tradeoff was necessary to make this project fully standalone: The c
 
 ## Installation
 
-Install with a supported Go toolchain:
+Download a prebuilt binary from the [GitHub Releases page](https://github.com/lucianweber/agenix-go/releases/latest). Linux and macOS binaries are available as tarballs. Linux releases also provide `.deb` and `.rpm` packages.
+
+Alternatively, install with a supported Go toolchain:
 
 ```sh
 go install github.com/lucianweber/agenix-go/cmd/agenix@latest
 ```
 
-Alternatively, download a Linux or macOS archive from the GitHub releases page. Linux releases also provide `.deb` and `.rpm` packages. To build from source:
+To build from source run this:
 
 ```sh
 go build -o agenix ./cmd/agenix
 ```
 
-The resulting binary has no runtime dependency on Go or Nix. An external editor is required only for interactive `--edit` operations.
+The resulting binary has no runtime dependency on Go or Nix. An external editor is only required for interactive editing.
 
 ## Configuration
 
 Create `agenix.toml` in the directory where commands will run. See [agenix.example.toml](./agenix.example.toml).
 
-▶ **Recipients** are the named public SSH keys that will be used to encrypt a secret. The corresponding private key is supplied to `agenix -i` when the secret needs to be decrypted. If no identity is specified, agenix-go will try to use `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`.
+▶ **Recipients** are the named public SSH keys that will be used to encrypt a secret. The corresponding private key is supplied to `agenix -i` when the secret needs to be decrypted.
 
-▶ **Groups** can contain recipient names or other groups. Cycles, unknown names, duplicate secret paths, invalid keys, path traversal, and unknown TOML fields are rejected before any encrypted file is changed.
+▶ **Groups** can contain recipient names or other groups.
 
-▶ **Secret paths** are relative to the directory containing `agenix.toml` and must remain within that directory. This makes the configuration and encrypted files portable as one repository tree.
+▶ **Secret paths** are relative to the directory containing `agenix.toml`.
 
-### Migrating encryption rules
+### Migrating configuration
 
 An original rule such as:
 
@@ -64,17 +66,11 @@ The CLI does not evaluate or automatically convert arbitrary Nix expressions.
 
 ## Usage
 
-Create or edit a secret with your preferred editor:
+Create or edit a secret:
 
 ```sh
-export EDITOR="nano"
-agenix -e secrets/database-password.age -i ~/.ssh/id_ed25519
+agenix -e secrets/database-password.age
 ```
-
-For interactive edits, agenix-go uses `$EDITOR`, then `$VISUAL`, then `nano` from
-`$PATH`. `EDITOR` and `VISUAL` may contain quoted arguments, but shell operators
-and expansions are not evaluated. The encrypted file is left unchanged if the
-editor cannot be found or exits unsuccessfully.
 
 Create or replace a secret from standard input:
 
@@ -86,23 +82,27 @@ printf '%s' 'correct horse battery staple' | \
 Decrypt to standard output:
 
 ```sh
-agenix -d secrets/database-password.age -i ~/.ssh/id_ed25519
+agenix -d secrets/database-password.age
 ```
 
-Re-encrypt every existing configured secret with the current recipients and armor settings:
+Rekey all secrets with explicitly specified configuration and decryption key:
 
 ```sh
-agenix -r -i ~/.ssh/id_ed25519
+agenix -r -c ./secrets/agenix.toml -i /etc/ssh/ssh_host_ed25519_key
 ```
 
-Choose a different configuration with `-c`/`--config`. Resolution order is:
+Show more usage options:
 
-1. `--config FILE`
-2. `AGENIX_CONFIG`
-3. The legacy `RULES` environment variable
-4. `./agenix.toml`
+```sh
+agenix --help
+```
 
-The CLI deliberately does not search parent directories.
+By default, the CLI reads `./agenix.toml`. Choose a different configuration
+with `-c`/`--config FILE`.
+
+If no identity is specified, agenix-go will try to use `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`.
+
+For interactive edits, agenix-go uses `$EDITOR`, then `$VISUAL`, then `nano` from `$PATH`.
 
 ## Development
 

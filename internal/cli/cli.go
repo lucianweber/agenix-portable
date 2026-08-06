@@ -137,7 +137,7 @@ options:
   -v, --verbose             verbose diagnostics
       --version             show version
 
-CONFIG defaults to --config, $AGENIX_CONFIG, $RULES, then ./agenix.toml.
+CONFIG defaults to ./agenix.toml unless --config is provided.
 If standard input is not interactive, --edit reads plaintext from standard input.
 
 agenix version: %s
