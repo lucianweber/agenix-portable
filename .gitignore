@@ -1,5 +1,6 @@
 /agenix
 /dist/
+/.release/
 *.test
 coverage.out
 

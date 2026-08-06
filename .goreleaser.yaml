@@ -3,6 +3,10 @@ version: 2
 
 project_name: agenix
 
+before:
+  hooks:
+    - sh ./scripts/generate-release-licenses.sh
+
 builds:
   - id: agenix
     main: ./cmd/agenix
@@ -30,8 +34,10 @@ archives:
     files:
       - README.md
       - LICENSE
-      - THIRD_PARTY_NOTICES.md
-      - LICENSES/*
+      - src: .release/THIRD_PARTY_NOTICES.md
+        dst: THIRD_PARTY_NOTICES.md
+      - src: .release/dependency-licenses/**/*
+        dst: LICENSES
 
 nfpms:
   - id: linux-packages
@@ -56,9 +62,9 @@ nfpms:
         dst: /usr/share/doc/agenix/README.md
       - src: LICENSE
         dst: /usr/share/doc/agenix/LICENSE
-      - src: THIRD_PARTY_NOTICES.md
+      - src: .release/THIRD_PARTY_NOTICES.md
         dst: /usr/share/doc/agenix/THIRD_PARTY_NOTICES.md
-      - src: LICENSES/
+      - src: .release/dependency-licenses/
         dst: /usr/share/doc/agenix/LICENSES
         type: tree
       - src: LICENSE

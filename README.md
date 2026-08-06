@@ -133,6 +133,14 @@ modules:
 | `golang.org/x/term` | BSD-3-Clause |
 | Go standard library | BSD-3-Clause |
 
-Copyright notices, exact versions, and complete license texts are provided in
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the [`LICENSES`](./LICENSES)
-directory. These files are included with every binary release.
+Release packaging runs
+[`go-licenses`](https://github.com/google/go-licenses) v2.0.1 directly through
+`go run`; the tool is not installed in the repository or added to `go.mod`. It
+validates the permitted dependency licenses and generates the exact versioned
+third-party notice and license bundle at release time. The Go toolchain's
+standard-library license is added separately because `go-licenses` does not
+export it.
+
+Every release archive, `.deb`, and `.rpm` includes `THIRD_PARTY_NOTICES.md` and
+the complete generated `LICENSES/` tree. These files are staged under the
+ignored `.release/` directory and are intentionally not committed.
