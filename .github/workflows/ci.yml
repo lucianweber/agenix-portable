@@ -35,3 +35,22 @@ jobs:
         run: CGO_ENABLED=0 go build -o agenix ./cmd/agenix
       - name: Smoke test
         run: ./agenix --version
+
+  release-packaging:
+    name: Validate release packaging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+          cache: true
+          cache-dependency-path: go.sum
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: v2.17.1
+          args: release --snapshot --clean

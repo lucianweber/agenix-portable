@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/goreleaser/goreleaser/v2.17.1/www/docs/static/schema.json
+version: 2
+
+project_name: agenix
+
+before:
+  hooks:
+    - sh ./scripts/generate-release-licenses.sh
+
+builds:
+  - id: agenix
+    main: ./cmd/agenix
+    binary: agenix
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: archives
+    ids:
+      - agenix
+    formats:
+      - tar.gz
+    name_template: agenix-{{ .Version }}-{{ .Os }}-{{ .Arch }}
+    files:
+      - README.md
+      - LICENSE
+      - src: release/THIRD_PARTY_NOTICES.md
+        dst: THIRD_PARTY_NOTICES.md
+      - src: release/dependency-licenses/**/*
+        dst: LICENSES
+
+nfpms:
+  - id: linux-packages
+    package_name: agenix
+    ids:
+      - agenix
+    formats:
+      - deb
+      - rpm
+    file_name_template: '{{ replace .ConventionalFileName "~" "_" }}'
+    vendor: Lucian Weber
+    homepage: https://github.com/lucianweber/agenix-go
+    maintainer: Lucian Weber <git@lucian.email>
+    description: Standalone, Nix-independent agenix CLI
+    license: BSD-3-Clause
+    bindir: /usr/bin
+    section: utils
+    priority: optional
+    release: 1
+    contents:
+      - src: README.md
+        dst: /usr/share/doc/agenix/README.md
+      - src: LICENSE
+        dst: /usr/share/doc/agenix/LICENSE
+      - src: release/THIRD_PARTY_NOTICES.md
+        dst: /usr/share/doc/agenix/THIRD_PARTY_NOTICES.md
+      - src: release/dependency-licenses/
+        dst: /usr/share/doc/agenix/LICENSES
+        type: tree
+      - src: LICENSE
+        dst: /usr/share/doc/agenix/copyright
+        packager: deb
+      - src: LICENSE
+        dst: /usr/share/licenses/agenix/LICENSE
+        packager: rpm
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  disable: true

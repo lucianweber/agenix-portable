@@ -16,7 +16,7 @@ Install with a supported Go toolchain:
 go install github.com/lucianweber/agenix-go/cmd/agenix@latest
 ```
 
-Alternatively, download a Linux or macOS archive from the GitHub releases page, or build from source:
+Alternatively, download a Linux or macOS archive from the GitHub releases page. Linux releases also provide `.deb` and `.rpm` packages. To build from source:
 
 ```sh
 go build -o agenix ./cmd/agenix
@@ -115,24 +115,3 @@ go vet ./...
 ## License
 
 agenix-go is distributed under the [BSD 3-Clause License](./LICENSE).
-
-## Included libraries and licenses
-
-The standalone binary includes the Go standard library and the following Go
-modules:
-
-| Library | License |
-| --- | --- |
-| `filippo.io/age` | BSD-3-Clause |
-| `filippo.io/edwards25519` | BSD-3-Clause |
-| `filippo.io/hpke` | BSD-3-Clause |
-| `github.com/google/shlex` | Apache-2.0 |
-| `github.com/pelletier/go-toml/v2` | MIT |
-| `golang.org/x/crypto` | BSD-3-Clause |
-| `golang.org/x/sys` | BSD-3-Clause |
-| `golang.org/x/term` | BSD-3-Clause |
-| Go standard library | BSD-3-Clause |
-
-Copyright notices, exact versions, and complete license texts are provided in
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the [`LICENSES`](./LICENSES)
-directory. These files are included with every binary release.
