@@ -16,7 +16,7 @@ Install with a supported Go toolchain:
 go install github.com/lucianweber/agenix-go/cmd/agenix@latest
 ```
 
-Alternatively, download a Linux or macOS archive from the GitHub releases page, or build from source:
+Alternatively, download a Linux or macOS archive from the GitHub releases page. Linux releases also provide `.deb` and `.rpm` packages. To build from source:
 
 ```sh
 go build -o agenix ./cmd/agenix
