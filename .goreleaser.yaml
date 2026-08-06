@@ -34,9 +34,9 @@ archives:
     files:
       - README.md
       - LICENSE
-      - src: .release/THIRD_PARTY_NOTICES.md
+      - src: release/THIRD_PARTY_NOTICES.md
         dst: THIRD_PARTY_NOTICES.md
-      - src: .release/dependency-licenses/**/*
+      - src: release/dependency-licenses/**/*
         dst: LICENSES
 
 nfpms:
@@ -62,9 +62,9 @@ nfpms:
         dst: /usr/share/doc/agenix/README.md
       - src: LICENSE
         dst: /usr/share/doc/agenix/LICENSE
-      - src: .release/THIRD_PARTY_NOTICES.md
+      - src: release/THIRD_PARTY_NOTICES.md
         dst: /usr/share/doc/agenix/THIRD_PARTY_NOTICES.md
-      - src: .release/dependency-licenses/
+      - src: release/dependency-licenses/
         dst: /usr/share/doc/agenix/LICENSES
         type: tree
       - src: LICENSE

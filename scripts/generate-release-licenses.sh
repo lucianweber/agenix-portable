@@ -3,12 +3,12 @@
 set -eu
 
 go_licenses="github.com/google/go-licenses/v2@v2.0.1"
-output_dir=".release"
+output_dir="release"
 licenses_dir="$output_dir/dependency-licenses"
 notices_file="$output_dir/THIRD_PARTY_NOTICES.md"
 notices_tmp="$output_dir/.THIRD_PARTY_NOTICES.md.tmp"
 
-rm -rf .release
+rm -rf release
 mkdir -p "$output_dir"
 trap 'rm -f "$notices_tmp"' EXIT
 

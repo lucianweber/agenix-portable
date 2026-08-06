@@ -115,32 +115,3 @@ go vet ./...
 ## License
 
 agenix-go is distributed under the [BSD 3-Clause License](./LICENSE).
-
-## Included libraries and licenses
-
-The standalone binary includes the Go standard library and the following Go
-modules:
-
-| Library | License |
-| --- | --- |
-| `filippo.io/age` | BSD-3-Clause |
-| `filippo.io/edwards25519` | BSD-3-Clause |
-| `filippo.io/hpke` | BSD-3-Clause |
-| `github.com/google/shlex` | Apache-2.0 |
-| `github.com/pelletier/go-toml/v2` | MIT |
-| `golang.org/x/crypto` | BSD-3-Clause |
-| `golang.org/x/sys` | BSD-3-Clause |
-| `golang.org/x/term` | BSD-3-Clause |
-| Go standard library | BSD-3-Clause |
-
-Release packaging runs
-[`go-licenses`](https://github.com/google/go-licenses) v2.0.1 directly through
-`go run`; the tool is not installed in the repository or added to `go.mod`. It
-validates the permitted dependency licenses and generates the exact versioned
-third-party notice and license bundle at release time. The Go toolchain's
-standard-library license is added separately because `go-licenses` does not
-export it.
-
-Every release archive, `.deb`, and `.rpm` includes `THIRD_PARTY_NOTICES.md` and
-the complete generated `LICENSES/` tree. These files are staged under the
-ignored `.release/` directory and are intentionally not committed.
