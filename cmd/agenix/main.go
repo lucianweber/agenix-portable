@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/lucianweber/agenix-go/internal/app"
+	"github.com/lucianweber/agenix-portable/internal/app"
 )
 
 // version is set by GoReleaser through -ldflags.

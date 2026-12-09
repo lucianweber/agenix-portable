@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/lucianweber/agenix-go/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
 )
 
 func EncryptAtomic(ctx context.Context, target string, plaintext io.Reader, publicKeys []string, armor bool) error {

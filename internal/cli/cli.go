@@ -140,6 +140,6 @@ options:
 CONFIG defaults to ./agenix.toml unless --config is provided.
 If standard input is not interactive, --edit reads plaintext from standard input.
 
-agenix version: %s
+agenix-portable version: %s
 `, version)
 }
