@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -9,6 +10,7 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/agessh"
+	"filippo.io/age/armor"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/term"
 )
@@ -19,6 +21,8 @@ type Prompt func(label string) ([]byte, error)
 
 func DefaultPaths(home string) []string {
 	return []string{
+		filepath.Join(home, ".config", "agenix", "keys.txt"),
+		filepath.Join(home, ".config", "agenix", "keys.age"),
 		filepath.Join(home, ".ssh", "id_rsa"),
 		filepath.Join(home, ".ssh", "id_ed25519"),
 	}
@@ -36,7 +40,7 @@ func ExistingDefaultPaths(home string) []string {
 
 func Load(paths []string, prompt Prompt) ([]age.Identity, error) {
 	if len(paths) == 0 {
-		return nil, fmt.Errorf("no SSH identity found; use --identity or add ~/.ssh/id_rsa or ~/.ssh/id_ed25519")
+		return nil, fmt.Errorf("no identity found; use --identity or add ~/.config/agenix/keys.txt, ~/.config/agenix/keys.age, ~/.ssh/id_rsa, or ~/.ssh/id_ed25519")
 	}
 
 	identities := make([]age.Identity, 0, len(paths))
@@ -45,28 +49,35 @@ func Load(paths []string, prompt Prompt) ([]age.Identity, error) {
 		if err != nil {
 			return nil, err
 		}
-		identities = append(identities, parsed)
+		identities = append(identities, parsed...)
 	}
 	return identities, nil
 }
 
-func loadFile(path string, prompt Prompt) (age.Identity, error) {
+func loadFile(path string, prompt Prompt) ([]age.Identity, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("open SSH identity %q: %w", path, err)
+		return nil, fmt.Errorf("open identity %q: %w", path, err)
 	}
 	contents, err := io.ReadAll(io.LimitReader(f, privateKeySizeLimit+1))
 	closeErr := f.Close()
 	if err != nil {
-		return nil, fmt.Errorf("read SSH identity %q: %w", path, err)
+		return nil, fmt.Errorf("read identity %q: %w", path, err)
 	}
 	if closeErr != nil {
-		return nil, fmt.Errorf("close SSH identity %q: %w", path, closeErr)
+		return nil, fmt.Errorf("close identity %q: %w", path, closeErr)
 	}
 	if len(contents) > privateKeySizeLimit {
-		return nil, fmt.Errorf("SSH identity %q is too large", path)
+		return nil, fmt.Errorf("identity %q is too large", path)
 	}
 
+	trimmed := bytes.TrimSpace(contents)
+	if bytes.HasPrefix(contents, []byte("age-encryption")) || bytes.HasPrefix(trimmed, []byte(armor.Header)) {
+		return []age.Identity{&encryptedIdentity{path: path, contents: contents, prompt: prompt}}, nil
+	}
+	if !bytes.HasPrefix(trimmed, []byte("-----BEGIN")) {
+		return parseNative(path, contents)
+	}
 	parsed, err := agessh.ParseIdentity(contents)
 	var passphraseMissing *ssh.PassphraseMissingError
 	if errors.As(err, &passphraseMissing) {
@@ -80,14 +91,18 @@ func loadFile(path string, prompt Prompt) (age.Identity, error) {
 		if prompt == nil {
 			return nil, fmt.Errorf("SSH identity %q requires a passphrase", path)
 		}
-		return agessh.NewEncryptedSSHIdentity(publicKey, contents, func() ([]byte, error) {
+		encrypted, err := agessh.NewEncryptedSSHIdentity(publicKey, contents, func() ([]byte, error) {
 			return prompt(fmt.Sprintf("Enter passphrase for %q: ", path))
 		})
+		if err != nil {
+			return nil, fmt.Errorf("parse SSH identity %q: %w", path, err)
+		}
+		return []age.Identity{encrypted}, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("parse SSH identity %q: %w", path, err)
 	}
-	return parsed, nil
+	return []age.Identity{parsed}, nil
 }
 
 func readPublicKey(path string) (ssh.PublicKey, error) {

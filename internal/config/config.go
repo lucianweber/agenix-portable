@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"filippo.io/age/agessh"
+	"github.com/lucianweber/agenix-go/internal/recipient"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -33,7 +33,7 @@ type Secret struct {
 	Armor      bool     `toml:"armor"`
 }
 
-// ResolvedSecret is a validated secret rule with expanded public SSH keys.
+// ResolvedSecret is a validated secret rule with expanded recipient public keys.
 type ResolvedSecret struct {
 	Name       string
 	File       string
@@ -106,8 +106,8 @@ func (m *Manifest) validate() error {
 		if _, exists := m.Groups[name]; exists {
 			return fmt.Errorf("%q is both a recipient and a group", name)
 		}
-		if _, err := agessh.ParseRecipient(strings.TrimSpace(publicKey)); err != nil {
-			return fmt.Errorf("recipient %q is not a supported SSH public key: %w", name, err)
+		if _, err := recipient.Parse(strings.TrimSpace(publicKey)); err != nil {
+			return fmt.Errorf("recipient %q is not a supported public key: %w", name, err)
 		}
 	}
 
@@ -154,6 +154,9 @@ func (m *Manifest) validate() error {
 
 		keys, err := m.expand(secret.Recipients)
 		if err != nil {
+			return fmt.Errorf("secret %q: %w", name, err)
+		}
+		if _, err := recipient.ParseSet(keys); err != nil {
 			return fmt.Errorf("secret %q: %w", name, err)
 		}
 		resolved := &ResolvedSecret{

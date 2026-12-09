@@ -132,7 +132,7 @@ options:
   -e, --edit FILE           edit FILE using $EDITOR, $VISUAL, or nano
   -r, --rekey               re-encrypt all configured secrets
   -d, --decrypt FILE        decrypt FILE to standard output
-  -i, --identity FILE       SSH private key to use when decrypting; repeatable
+  -i, --identity FILE       PQ or SSH identity file for decryption; repeatable
   -c, --config FILE         TOML configuration file
   -v, --verbose             verbose diagnostics
       --version             show version

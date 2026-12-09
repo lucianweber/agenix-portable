@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"filippo.io/age"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -174,4 +175,31 @@ func writeConfig(t *testing.T, directory, contents string) string {
 		t.Fatal(err)
 	}
 	return path
+}
+
+func TestPQAndSSHSecretsInOneManifest(t *testing.T) {
+	pq, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := writeConfig(t, t.TempDir(), fmt.Sprintf(`version = 1
+[recipients]
+pq = %q
+ssh = %q
+[groups]
+pq_group = ["pq", "pq"]
+[secrets.native]
+file = "native.age"
+recipients = ["pq_group"]
+[secrets.legacy]
+file = "legacy.age"
+recipients = ["ssh"]
+`, pq.Recipient().String(), testPublicKey(t)))
+	m, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.ResolvedSecrets()) != 2 {
+		t.Fatal("expected both secrets")
+	}
 }

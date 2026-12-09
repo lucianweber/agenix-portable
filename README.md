@@ -1,117 +1,60 @@
 # 🔐 agenix-go
 
-This is a standalone implementation of the [agenix](https://github.com/ryantm/agenix) cli and can therefore be used on Linux and MacOS systems that do not have a Nix environment.
+A standalone [agenix](https://github.com/ryantm/agenix) CLI for Linux and macOS, using the official age Go library. It uses TOML rules and needs no Nix or external age command at runtime. An editor is required for interactive edits.
 
-> I am using NixOS on my servers, but my development machines are still running regular Linux and MacOS. So far, this meant that I could only change my agenix secrets on one of the actual NixOS machines, since I couldn't edit or rekey my agenix files elsewhere. This project aims to solve this.
+## Install
 
-The project uses the official [`filippo.io/age`](https://filippo.io/age/) Go library for encryption.
-
-However, one tradeoff was necessary to make this project fully standalone: The configuration has now been moved to a TOML file as fully parsing nix configuration, would have either required a full dependency on Nix or error-prone custom parsing logic.
-
-## Installation
-
-Download a prebuilt binary from the [GitHub Releases page](https://github.com/lucianweber/agenix-go/releases/latest). Linux and macOS binaries are available as tarballs. Linux releases also provide `.deb` and `.rpm` packages.
-
-Alternatively, install with a supported Go toolchain:
+Download a binary or Linux `.deb`/`.rpm` from [Releases](https://github.com/lucianweber/agenix-go/releases/latest), or install with Go 1.27.4 or newer:
 
 ```sh
 go install github.com/lucianweber/agenix-go/cmd/agenix@latest
 ```
 
-To build from source run this:
+## Setup
+
+Generate a native post-quantum identity with `age-keygen` 1.4 (a one-time provisioning tool):
 
 ```sh
-go build -o agenix ./cmd/agenix
+mkdir -p ~/.config/agenix
+chmod 700 ~/.config/agenix
+age-keygen -o ~/.config/agenix/keys.txt
 ```
 
-The resulting binary has no runtime dependency on Go or Nix. An external editor is only required for interactive editing.
-
-## Configuration
-
-Create `agenix.toml` in the directory where commands will run. See [agenix.example.toml](./agenix.example.toml).
-
-▶ **Recipients** are the named public SSH keys that will be used to encrypt a secret. The corresponding private key is supplied to `agenix -i` when the secret needs to be decrypted.
-
-▶ **Groups** can contain recipient names or other groups.
-
-▶ **Secret paths** are relative to the directory containing `agenix.toml`.
-
-### Migrating configuration
-
-An original rule such as:
-
-```nix
-{
-  "database-password.age" = {
-    publicKeys = [ alice server ];
-    armor = true;
-  };
-}
-```
-
-becomes:
+Create `agenix.toml`, replacing the placeholder with the public key printed by `age-keygen`:
 
 ```toml
+version = 1
+
 [recipients]
-alice = "ssh-ed25519 AAAA..."
-server = "ssh-ed25519 AAAA..."
+me = "age1pq1..."
 
-[secrets."database-password"]
-file = "database-password.age"
-recipients = ["alice", "server"]
-armor = true
+[secrets.password]
+file = "secrets/password.age"
+recipients = ["me"]
 ```
 
-The CLI does not evaluate or automatically convert arbitrary Nix expressions.
+Paths are relative to the config directory; `armor` defaults to `false`. See [the example](agenix.example.toml) for groups.
 
-## Usage
-
-Create or edit a secret:
+## Use
 
 ```sh
-agenix -e secrets/database-password.age
+agenix -e secrets/password.age  # create or edit
+agenix -d secrets/password.age  # decrypt to stdout
+agenix -r                      # rekey all secrets
 ```
 
-Create or replace a secret from standard input:
+Piped input to `--edit` supplies the plaintext. Interactive editing uses `$EDITOR`, then `$VISUAL`, then `nano`.
 
-```sh
-printf '%s' 'correct horse battery staple' | \
-  agenix -e secrets/database-password.age
-```
-
-Decrypt to standard output:
-
-```sh
-agenix -d secrets/database-password.age
-```
-
-Rekey all secrets with explicitly specified configuration and decryption key:
-
-```sh
-agenix -r -c ./secrets/agenix.toml -i /etc/ssh/ssh_host_ed25519_key
-```
-
-Show more usage options:
-
-```sh
-agenix --help
-```
-
-By default, the CLI reads `./agenix.toml`. Choose a different configuration
-with `-c`/`--config FILE`.
-
-If no identity is specified, agenix-go will try to use `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`.
-
-For interactive edits, agenix-go uses `$EDITOR`, then `$VISUAL`, then `nano` from `$PATH`.
+Use `-c FILE` for another config, `-i FILE` for explicit identities (repeatable), and `--help` for all options. Native identities are discovered in `~/.config/agenix/keys.txt` and `keys.age`; existing SSH workflows remain supported. See [identities and migration](docs/identities.md) for encrypted keys, discovery, and SSH-to-PQ migration.
 
 ## Development
 
 ```sh
-go test ./...
 go test -race ./...
 go vet ./...
+go build -o agenix ./cmd/agenix
 ```
 
 ## License
 
-agenix-go is distributed under the [BSD 3-Clause License](./LICENSE).
+[BSD 3-Clause](LICENSE).

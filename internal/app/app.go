@@ -18,6 +18,7 @@ import (
 	"github.com/lucianweber/agenix-go/internal/editor"
 	"github.com/lucianweber/agenix-go/internal/fileutil"
 	identitypkg "github.com/lucianweber/agenix-go/internal/identity"
+	"github.com/lucianweber/agenix-go/internal/recipient"
 )
 
 type Runtime struct {
@@ -122,6 +123,7 @@ type identityCache struct {
 	runtime      Runtime
 	verbose      bool
 	defaultPaths bool
+	warnedSSH    bool
 }
 
 func (c *identityCache) get() ([]age.Identity, error) {
@@ -140,11 +142,18 @@ func (c *identityCache) get() ([]age.Identity, error) {
 	}
 	if c.verbose {
 		for _, path := range paths {
-			_, _ = fmt.Fprintf(c.runtime.Stderr, "loading SSH identity %s\n", path)
+			_, _ = fmt.Fprintf(c.runtime.Stderr, "loading identity %s\n", path)
 		}
 	}
 	c.identities, c.err = identitypkg.Load(paths, c.runtime.PromptSecret)
 	return c.identities, c.err
+}
+
+func (c *identityCache) warnSSH(keys []string) {
+	if !c.warnedSSH && recipient.HasSSH(keys) {
+		c.warnedSSH = true
+		_, _ = fmt.Fprintln(c.runtime.Stderr, "warning: encrypting to SSH recipients is not post-quantum secure; migrate recipients to native PQ keys")
+	}
 }
 
 func editSecret(ctx context.Context, secret *config.ResolvedSecret, cache *identityCache, runtime Runtime, verbose bool) error {
@@ -234,6 +243,7 @@ func editSecret(ctx context.Context, secret *config.ResolvedSecret, cache *ident
 		return fmt.Errorf("open edited cleartext: %w", err)
 	}
 	defer cleartext.Close()
+	cache.warnSSH(secret.PublicKeys)
 	if err := fileutil.EncryptAtomic(ctx, secret.Path, cleartext, secret.PublicKeys, secret.Armor); err != nil {
 		return fmt.Errorf("encrypt %s: %w", secret.Path, err)
 	}
@@ -294,6 +304,7 @@ func rekeySecrets(ctx context.Context, secrets []*config.ResolvedSecret, cache *
 			_ = os.RemoveAll(directory)
 			return fmt.Errorf("open cleartext temporary file: %w", err)
 		}
+		cache.warnSSH(secret.PublicKeys)
 		encryptErr := fileutil.EncryptAtomic(ctx, secret.Path, cleartext, secret.PublicKeys, secret.Armor)
 		closeErr := cleartext.Close()
 		removeErr := os.RemoveAll(directory)

@@ -10,23 +10,16 @@ import (
 	"unicode"
 
 	"filippo.io/age"
-	"filippo.io/age/agessh"
 	"filippo.io/age/armor"
+	"github.com/lucianweber/agenix-go/internal/recipient"
 )
 
 const armorHeader = "-----BEGIN AGE ENCRYPTED FILE-----"
 
 func Encrypt(ctx context.Context, dst io.Writer, src io.Reader, publicKeys []string, armored bool) error {
-	if len(publicKeys) == 0 {
-		return fmt.Errorf("no recipients configured for this secret")
-	}
-	recipients := make([]age.Recipient, 0, len(publicKeys))
-	for _, publicKey := range publicKeys {
-		recipient, err := agessh.ParseRecipient(publicKey)
-		if err != nil {
-			return fmt.Errorf("Error while parsing recipients public SSH key: %w", err)
-		}
-		recipients = append(recipients, recipient)
+	recipients, err := recipient.ParseSet(publicKeys)
+	if err != nil {
+		return err
 	}
 
 	output := dst
@@ -63,7 +56,7 @@ func Encrypt(ctx context.Context, dst io.Writer, src io.Reader, publicKeys []str
 
 func Decrypt(ctx context.Context, dst io.Writer, src io.Reader, identities []age.Identity) error {
 	if len(identities) == 0 {
-		return fmt.Errorf("no SSH identities available")
+		return fmt.Errorf("no identities available")
 	}
 	buffered := bufio.NewReader(src)
 	input := io.Reader(buffered)

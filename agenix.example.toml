@@ -1,10 +1,11 @@
 version = 1
 
+# Generate each identity with age-keygen 1.4; replace these public-key placeholders.
 [recipients]
-alice = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealPublicKey"
-bob = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealPublicKey"
-serverA = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealHostKey"
-serverB = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithARealHostKey"
+alice = "age1pq1ReplaceWithThePublicKeyFromAgeKeygen"
+bob = "age1pq1ReplaceWithThePublicKeyFromAgeKeygen"
+serverA = "age1pq1ReplaceWithThePublicKeyFromAgeKeygen"
+serverB = "age1pq1ReplaceWithThePublicKeyFromAgeKeygen"
 
 [groups]
 administrators = ["alice"]
