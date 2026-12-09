@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"filippo.io/age"
-	"github.com/lucianweber/agenix-go/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
 )
 
 func TestMigrateSSHToPQ(t *testing.T) {

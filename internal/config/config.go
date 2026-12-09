@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lucianweber/agenix-go/internal/recipient"
+	"github.com/lucianweber/agenix-portable/internal/recipient"
 	"github.com/pelletier/go-toml/v2"
 )
 

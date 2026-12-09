@@ -12,13 +12,13 @@ import (
 	"filippo.io/age"
 	"golang.org/x/term"
 
-	"github.com/lucianweber/agenix-go/internal/ageio"
-	"github.com/lucianweber/agenix-go/internal/cli"
-	"github.com/lucianweber/agenix-go/internal/config"
-	"github.com/lucianweber/agenix-go/internal/editor"
-	"github.com/lucianweber/agenix-go/internal/fileutil"
-	identitypkg "github.com/lucianweber/agenix-go/internal/identity"
-	"github.com/lucianweber/agenix-go/internal/recipient"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/cli"
+	"github.com/lucianweber/agenix-portable/internal/config"
+	"github.com/lucianweber/agenix-portable/internal/editor"
+	"github.com/lucianweber/agenix-portable/internal/fileutil"
+	identitypkg "github.com/lucianweber/agenix-portable/internal/identity"
+	"github.com/lucianweber/agenix-portable/internal/recipient"
 )
 
 type Runtime struct {
@@ -60,7 +60,7 @@ func Run(ctx context.Context, args []string, version string, runtime Runtime) in
 		return 0
 	}
 	if options.Version {
-		_, _ = fmt.Fprintf(runtime.Stdout, "agenix %s\n", version)
+		_, _ = fmt.Fprintf(runtime.Stdout, "agenix-portable %s\n", version)
 		return 0
 	}
 

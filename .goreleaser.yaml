@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/goreleaser/goreleaser/v2.17.1/www/docs/static/schema.json
 version: 2
 
-project_name: agenix
+project_name: agenix-portable
 
 before:
   hooks:
@@ -30,7 +30,7 @@ archives:
       - agenix
     formats:
       - tar.gz
-    name_template: agenix-{{ .Version }}-{{ .Os }}-{{ .Arch }}
+    name_template: agenix-portable-{{ .Version }}-{{ .Os }}-{{ .Arch }}
     files:
       - README.md
       - LICENSE
@@ -41,7 +41,13 @@ archives:
 
 nfpms:
   - id: linux-packages
-    package_name: agenix
+    package_name: agenix-portable
+    provides:
+      - agenix
+    replaces:
+      - agenix
+    conflicts:
+      - agenix
     ids:
       - agenix
     formats:
@@ -49,7 +55,7 @@ nfpms:
       - rpm
     file_name_template: '{{ replace .ConventionalFileName "~" "_" }}'
     vendor: Lucian Weber
-    homepage: https://github.com/lucianweber/agenix-go
+    homepage: https://github.com/lucianweber/agenix-portable
     maintainer: Lucian Weber <agenix@lucian.email>
     description: Standalone, Nix-independent agenix CLI
     license: BSD-3-Clause
@@ -59,19 +65,19 @@ nfpms:
     release: 1
     contents:
       - src: README.md
-        dst: /usr/share/doc/agenix/README.md
+        dst: /usr/share/doc/agenix-portable/README.md
       - src: LICENSE
-        dst: /usr/share/doc/agenix/LICENSE
+        dst: /usr/share/doc/agenix-portable/LICENSE
       - src: release/THIRD_PARTY_NOTICES.md
-        dst: /usr/share/doc/agenix/THIRD_PARTY_NOTICES.md
+        dst: /usr/share/doc/agenix-portable/THIRD_PARTY_NOTICES.md
       - src: release/dependency-licenses/
-        dst: /usr/share/doc/agenix/LICENSES
+        dst: /usr/share/doc/agenix-portable/LICENSES
         type: tree
       - src: LICENSE
-        dst: /usr/share/doc/agenix/copyright
+        dst: /usr/share/doc/agenix-portable/copyright
         packager: deb
       - src: LICENSE
-        dst: /usr/share/licenses/agenix/LICENSE
+        dst: /usr/share/licenses/agenix-portable/LICENSE
         packager: rpm
 
 checksum:

@@ -1,13 +1,17 @@
-# 🔐 agenix-go
+# agenix-portable
+
+![GitHub Release](https://img.shields.io/github/v/release/lucianweber/agenix-portable)
+![GitHub License](https://img.shields.io/github/license/lucianweber/agenix-portable)
+![GitHub Downloads](https://img.shields.io/github/downloads/lucianweber/agenix-portable/total)
 
 A standalone [agenix](https://github.com/ryantm/agenix) CLI for Linux and macOS, using the official age Go library. It uses TOML rules and needs no Nix or external age command at runtime. An editor is required for interactive edits.
 
 ## Install
 
-Download a binary or Linux `.deb`/`.rpm` from [Releases](https://github.com/lucianweber/agenix-go/releases/latest), or install with Go 1.27.4 or newer:
+Download a binary or Linux `.deb`/`.rpm` from [Releases](https://github.com/lucianweber/agenix-portable/releases/latest), or install with Go 1.27.4 or newer:
 
 ```sh
-go install github.com/lucianweber/agenix-go/cmd/agenix@latest
+go install github.com/lucianweber/agenix-portable/cmd/agenix@latest
 ```
 
 ## Setup

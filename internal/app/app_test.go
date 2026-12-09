@@ -15,15 +15,30 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/lucianweber/agenix-go/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
 )
+
+func TestVersionIdentifiesProjectWithoutConfiguration(t *testing.T) {
+	for _, version := range []string{"0.4.2", "dev", "0.4.2-SNAPSHOT-0123456"} {
+		t.Run(version, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			code := Run(context.Background(), []string{"--version", "-c", "missing/agenix.toml"}, version, Runtime{
+				Stdout: &stdout,
+				Stderr: &stderr,
+			})
+			if code != 0 || stdout.String() != "agenix-portable "+version+"\n" || stderr.Len() != 0 {
+				t.Fatalf("version: exit=%d, stdout=%q, stderr=%q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
 
 func TestCreateDecryptAndNormalizeArmorFromConfiguration(t *testing.T) {
 	directory := t.TempDir()
 	publicKey, identityPath := writeSSHKeyPair(t, directory)
 	configPath := filepath.Join(directory, "agenix.toml")
 	secretPath := filepath.Join(directory, "secrets", "value.age")
-	plaintext := "hello from agenix-go\n"
+	plaintext := "hello from agenix-portable\n"
 
 	writeManifest(t, configPath, publicKey, "secrets/value.age", "")
 	code, _, stderr := runNonInteractive(t, []string{"-e", secretPath, "-i", identityPath, "-c", configPath}, plaintext)

@@ -1,4 +1,4 @@
-module github.com/lucianweber/agenix-go
+module github.com/lucianweber/agenix-portable
 
 go 1.27.4
 

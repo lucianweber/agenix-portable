@@ -11,7 +11,7 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/armor"
-	"github.com/lucianweber/agenix-go/internal/recipient"
+	"github.com/lucianweber/agenix-portable/internal/recipient"
 )
 
 const armorHeader = "-----BEGIN AGE ENCRYPTED FILE-----"

@@ -3,8 +3,18 @@ package cli
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 )
+
+func TestHelpIdentifiesProjectAndPreservesCommand(t *testing.T) {
+	help := Help("0.4.2")
+	for _, want := range []string{"agenix-portable version: 0.4.2\n", "agenix -e FILE", "agenix -d FILE", "agenix -r", "CONFIG defaults to ./agenix.toml"} {
+		if !strings.Contains(help, want) {
+			t.Errorf("help does not contain %q", want)
+		}
+	}
+}
 
 func TestParseEditWithInterspersedOptions(t *testing.T) {
 	options, err := Parse([]string{"-i", "first", "--edit", "secret.age", "-v", "--identity=second", "-c", "rules.toml"})

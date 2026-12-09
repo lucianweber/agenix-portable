@@ -13,7 +13,7 @@ import (
 	"filippo.io/age"
 	"filippo.io/age/armor"
 
-	"github.com/lucianweber/agenix-go/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
 )
 
 func pqKey(t *testing.T) *age.HybridIdentity {

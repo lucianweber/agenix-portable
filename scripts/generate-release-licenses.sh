@@ -16,7 +16,7 @@ go run "$go_licenses" check ./cmd/agenix \
 	--allowed_licenses=Apache-2.0,BSD-3-Clause,MIT
 
 go run "$go_licenses" save ./cmd/agenix \
-	--ignore=github.com/lucianweber/agenix-go \
+	--ignore=github.com/lucianweber/agenix-portable \
 	--save_path="$licenses_dir"
 
 mkdir -p "$licenses_dir/go.dev"
@@ -29,7 +29,7 @@ fi
 cp "$go_license" "$licenses_dir/go.dev/LICENSE"
 
 go run "$go_licenses" report ./cmd/agenix \
-	--ignore=github.com/lucianweber/agenix-go \
+	--ignore=github.com/lucianweber/agenix-portable \
 	--template=./scripts/third-party-notices.tpl >"$notices_tmp"
 
 printf '| `Go standard library` | `%s` | BSD-3-Clause | Bundled in `LICENSES/go.dev/LICENSE` |\n' \

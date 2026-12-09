@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/lucianweber/agenix-go/internal/ageio"
+	"github.com/lucianweber/agenix-portable/internal/ageio"
 )
 
 func TestLoadEncryptedOpenSSHIdentity(t *testing.T) {
