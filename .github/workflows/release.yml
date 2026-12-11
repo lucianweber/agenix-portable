@@ -28,3 +28,30 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  homebrew:
+    name: Update Homebrew tap
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: homebrew-tap
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - name: Prepare source formula
+        id: prepare
+        run: python3 scripts/homebrew.py prepare "$RELEASE_TAG" "$RUNNER_TEMP/homebrew"
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate source installation
+        if: steps.prepare.outputs.ready == 'true'
+        run: sh scripts/check-homebrew.sh "$RUNNER_TEMP/homebrew"
+      - name: Publish formula
+        if: steps.prepare.outputs.ready == 'true'
+        run: python3 scripts/homebrew.py publish "$RUNNER_TEMP/homebrew"
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
