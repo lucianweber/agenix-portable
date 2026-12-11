@@ -1,0 +1,48 @@
+class AgenixPortable < Formula
+  desc "Standalone, Nix-independent agenix CLI"
+  homepage "https://github.com/lucianweber/agenix-portable"
+  url "@URL@"
+  sha256 "@SHA256@"
+  license "BSD-3-Clause"
+
+  depends_on "go" => :build
+
+  on_linux do
+    depends_on "openssh" => :test
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+    system "sh", "scripts/generate-release-licenses.sh"
+  end
+
+  def install
+    ENV["CGO_ENABLED"] = "0"
+    args = std_go_args(output: bin/"agenix", ldflags: "-X main.version=#{version}")
+    system "go", "build", *args, "./cmd/agenix"
+    doc.install "README.md", "release/THIRD_PARTY_NOTICES.md"
+    (doc/"LICENSES").install Dir["release/dependency-licenses/*"]
+  end
+
+  test do
+    assert_match "agenix-portable #{version}", shell_output("#{bin}/agenix --version")
+    # Generate a disposable identity; no private key is stored in the formula.
+    system "ssh-keygen", "-t", "ed25519", "-N", "", "-f", testpath/"identity"
+    public_key = (testpath/"identity.pub").read.strip
+    (testpath/"agenix.toml").write <<~TOML
+      version = 1
+      [recipients]
+      test = "#{public_key}"
+      [secrets.test]
+      file = "test.age"
+      recipients = ["test"]
+    TOML
+    pipe_output("#{bin}/agenix -e test.age", "homebrew test\n", 0)
+    assert_equal "age-encryption.org/v1\n", (testpath/"test.age").binread.lines.first
+    assert_equal "homebrew test\n", shell_output("#{bin}/agenix -d test.age -i #{testpath}/identity")
+    assert_path_exists doc/"THIRD_PARTY_NOTICES.md"
+    assert_path_exists doc/"LICENSES/go.dev/LICENSE"
+  end
+end

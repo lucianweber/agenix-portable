@@ -8,7 +8,9 @@ A standalone [agenix](https://github.com/ryantm/agenix) CLI for Linux and macOS,
 
 ## Install
 
-Download a binary or Linux `.deb`/`.rpm` from [Releases](https://github.com/lucianweber/agenix-portable/releases/latest), or install with Go 1.27.4 or newer:
+With homebrew: `brew install lucianweber/tap/agenix-portable`
+
+Alternatively, download a binary or Linux `.deb`/`.rpm` from [Releases](https://github.com/lucianweber/agenix-portable/releases/latest), or install with Go 1.27.4 or newer:
 
 ```sh
 go install github.com/lucianweber/agenix-portable/cmd/agenix@latest
@@ -58,6 +60,8 @@ go test -race ./...
 go vet ./...
 go build -o agenix ./cmd/agenix
 ```
+
+Homebrew publishing and credential maintenance are documented in [the Homebrew guide](docs/homebrew.md).
 
 ## License
 
